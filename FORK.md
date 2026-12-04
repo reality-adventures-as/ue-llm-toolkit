@@ -1,6 +1,6 @@
 # About this fork
 
-Reality Adventures' copy of the UE LLM Toolkit, with the fixes we made while using it in our projects (UE 5.7 on macOS).
+Reality Adventures' copy of the UE LLM Toolkit, with the fixes we made while using it in our projects (UE 5.7, 5.8 and 5.9 on macOS).
 
 - **Upstream:** [ColtonWilley/ue-llm-toolkit](https://github.com/ColtonWilley/ue-llm-toolkit), which is itself forked from [Natfii/UnrealClaude](https://github.com/Natfii/UnrealClaude) by Natali Caggiano.
 - **Base:** upstream `main` at `9f6a0f7` (2026-04-02, "restore UE 5.6 support"), the last upstream commit as of 2026-11-25. Upstream's own history is kept unchanged below our commits. Open upstream PRs are only in here when listed below.
@@ -21,6 +21,9 @@ One commit each, on top of `9f6a0f7`.
 | `ue-tool.sh save` reports a failed or timed-out request, so `close` stops instead of shutting down unsaved | `Scripts/ue-tool.sh` | Tested on a Mac against fake processes and a stub plugin |
 | `ue-tool.sh` `status`, `close`, `restart`, `launch` work on macOS; Windows unchanged | `Scripts/ue-tool.sh` | Same. A real editor shutdown and relaunch through the script hasn't been run |
 | MCP bridge: `package-lock.json` matches `package.json`, so `npm ci` works; the unused vitest dev deps are gone | `Resources/mcp-bridge/package*.json` | `npm ci` in an empty folder installs the same 90 packages as a working install |
+| Mac clipboard image paste: read PNG or TIFF from `NSPasteboard` (there was no Mac branch) | `ClipboardImageUtils.cpp` | Used with UE 5.8 in a project since July 2026; built with 5.9 |
+| `ue-tool.sh` finds the editor for the `.uproject`'s `EngineAssociation` (then 5.7), not only 5.7 | `Scripts/ue-tool.sh` | `find_editor` run with macOS bash 3.2 against 5.8 and 5.9 projects |
+| UE 5.9 build: format arguments match their specifiers (`GFrameNumber` as `uint64` for `%llu`, `RoundToInt` as `int32` for `%d`); 5.9 checks these at compile time | `PIESequenceRunner.cpp`, `MCPTool_GameplayDebug.cpp`, `MCPTool_Niagara.cpp` | Built with UE 5.9.0 on macOS (Xcode 26.3). Remaining warnings are deprecations |
 | This file, the Mac setup guide and a pointer at the top of `README.md` | docs | |
 
 Tried and dropped: a `Comment` node type for `blueprint_modify`. The tool stores each node's ID in that node's comment as `MCP_ID:<id>`, so a comment box would lose its text.
