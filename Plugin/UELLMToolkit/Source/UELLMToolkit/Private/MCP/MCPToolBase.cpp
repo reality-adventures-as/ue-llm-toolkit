@@ -150,6 +150,34 @@ bool FMCPToolBase::SetSinglePropertyFromJson(
 		return false;
 	}
 
+	// Text: a plain string becomes culture-invariant text. NSLOCTEXT("ns", "key", "source"),
+	// LOCTEXT, INVTEXT and LOCTABLE are read as Unreal writes them, so an edit can keep
+	// a text's localization key (for example a user-defined enum's DisplayNameMap).
+	if (FTextProperty* TextProp = CastField<FTextProperty>(Prop))
+	{
+		FString StrVal;
+		if (Value->TryGetString(StrVal))
+		{
+			FText TextVal;
+			const FString Trimmed = StrVal.TrimStart();
+			const bool bMacro = Trimmed.StartsWith(TEXT("NSLOCTEXT(")) || Trimmed.StartsWith(TEXT("LOCTEXT("))
+				|| Trimmed.StartsWith(TEXT("INVTEXT(")) || Trimmed.StartsWith(TEXT("LOCTABLE("));
+			if (!bMacro)
+			{
+				TextVal = FText::FromString(StrVal);
+			}
+			else if (!FTextStringHelper::ReadFromBuffer(*Trimmed, TextVal))
+			{
+				OutError = FString::Printf(TEXT("Couldn't read text '%s' for '%s'"), *StrVal, *Context);
+				return false;
+			}
+			TextProp->SetPropertyValue(ValuePtr, TextVal);
+			return true;
+		}
+		OutError = FString::Printf(TEXT("Failed to set text value for '%s'"), *Context);
+		return false;
+	}
+
 	if (FEnumProperty* EnumProp = CastField<FEnumProperty>(Prop))
 	{
 		FString StrVal;
