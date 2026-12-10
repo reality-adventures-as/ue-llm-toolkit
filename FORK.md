@@ -21,6 +21,7 @@ One commit each, on top of `9f6a0f7`.
 | `ue-tool.sh save` reports a failed or timed-out request, so `close` stops instead of shutting down unsaved | `Scripts/ue-tool.sh` | Tested on a Mac against fake processes and a stub plugin |
 | `ue-tool.sh` `status`, `close`, `restart`, `launch` work on macOS; Windows unchanged | `Scripts/ue-tool.sh` | Same. A real editor shutdown and relaunch through the script hasn't been run |
 | MCP bridge: `package-lock.json` matches `package.json`, so `npm ci` works; the unused vitest dev deps are gone | `Resources/mcp-bridge/package*.json` | `npm ci` in an empty folder installs the same 90 packages as a working install |
+| `set_asset_property` (and every map value) can set an `FText`. A plain string becomes culture-invariant text; `NSLOCTEXT`/`LOCTEXT`/`INVTEXT`/`LOCTABLE` strings are read with `FTextStringHelper`, so an edit can keep a text's localization key, for example in a user-defined enum's `DisplayNameMap` | `MCPToolBase.cpp` | Used on 2026-12-10 to rename one display name of a user-defined enum in a UE 5.7 project on a Mac (`NSLOCTEXT`, keys kept); the saved asset and a cooked Shipping build hold the new text. Plain strings and `LOCTABLE` untried |
 | This file, the Mac setup guide and a pointer at the top of `README.md` | docs | |
 
 Tried and dropped: a `Comment` node type for `blueprint_modify`. The tool stores each node's ID in that node's comment as `MCP_ID:<id>`, so a comment box would lose its text.
